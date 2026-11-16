@@ -42,7 +42,7 @@ def work_for_event(event: str | None, event_json: Mapping[str, Any],
         return work_when_agent_settles(event_json)
     context_workspace = ids_present(context_json.get("workspace_id"))
     match event:
-        case None:  # [[startup]] runs without an event
+        case "startup" | None:  # herdr sets "startup" for [[startup]] commands
             return Work(regroup=True, status_of_all=True, status_of=frozenset())
         case "workspace.created":
             return Work(regroup=True, status_of_all=False, status_of=context_workspace)

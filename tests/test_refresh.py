@@ -29,8 +29,9 @@ def agent_event(status: str) -> dict[str, object]:
 
 class Events(unittest.TestCase):
     def test_startup_regroups_and_refreshes_everything(self) -> None:
-        self.assertEqual(work_for_event(None, {}, {}),
-                         Work(regroup=True, status_of_all=True, status_of=frozenset()))
+        for event in ("startup", None):
+            self.assertEqual(work_for_event(event, {}, {}),
+                             Work(regroup=True, status_of_all=True, status_of=frozenset()))
 
     def test_created_workspace_regroups_and_refreshes_itself(self) -> None:
         self.assertEqual(work_for_event("workspace.created", {}, CONTEXT),
