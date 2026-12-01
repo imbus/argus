@@ -14,7 +14,7 @@ class Settings(unittest.TestCase):
     def test_without_a_config_the_defaults_apply(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             self.assertEqual(load_symbols(Path(directory)), Symbols())
-        self.assertEqual(Symbols(), Symbols("*", "?", "↑", "├", "└"))
+        self.assertEqual(Symbols(), Symbols("*", "+", "-", "?", "↑", "├", "└"))
 
     def test_configured_symbols_replace_only_what_they_name(self) -> None:
         with tempfile.TemporaryDirectory() as directory:

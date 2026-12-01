@@ -97,22 +97,28 @@ class HgCheckout(unittest.TestCase):
 
     def test_clean_repo_has_nothing_to_report(self) -> None:
         hg(self.repository, "phase", "--public", ".")
-        self.assertEqual(read_counts(self.repository), Counts(0, 0, 0))
+        self.assertEqual(read_counts(self.repository), Counts(0, 0, 0, 0, 0))
 
-    def test_changes_to_tracked_files_count_as_uncommitted(self) -> None:
+    def test_modified_added_and_removed_files_are_counted_apart(self) -> None:
+        for name in ("gone.txt", "missing.txt"):
+            (self.repository / name).write_text("x\n")
+        hg(self.repository, "commit", "-A", "-m", "more")
         (self.repository / "file.txt").write_text("two\n")
         (self.repository / "added.txt").write_text("added\n")
         hg(self.repository, "add", "added.txt")
+        hg(self.repository, "remove", "gone.txt")
+        (self.repository / "missing.txt").unlink()
         counts = read_counts(self.repository)
         assert counts is not None
-        self.assertEqual((counts.uncommitted, counts.untracked), (2, 0))
+        self.assertEqual((counts.modified, counts.added, counts.removed, counts.untracked),
+                         (1, 1, 2, 0))
 
     def test_untracked_files_are_counted_separately(self) -> None:
         (self.repository / "new.txt").write_text("new\n")
         (self.repository / "other.txt").write_text("other\n")
         counts = read_counts(self.repository)
         assert counts is not None
-        self.assertEqual((counts.uncommitted, counts.untracked), (0, 2))
+        self.assertEqual((counts.modified, counts.untracked), (0, 2))
 
     def test_draft_commits_count_as_unpushed(self) -> None:
         for content in ("two\n", "three\n"):
@@ -123,7 +129,7 @@ class HgCheckout(unittest.TestCase):
         assert counts is not None
         self.assertEqual(counts.unpushed, 2)
         hg(self.repository, "phase", "--public", ".")
-        self.assertEqual(read_counts(self.repository), Counts(0, 0, 0))
+        self.assertEqual(read_counts(self.repository), Counts(0, 0, 0, 0, 0))
 
     def test_failing_hg_gives_no_counts(self) -> None:
         outside = self.parent / "elsewhere"

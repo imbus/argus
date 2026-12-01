@@ -110,7 +110,7 @@ def fake_checkout(directory: Path) -> Checkout | None:
 
 
 def one_uncommitted_file(_root: Path) -> Counts:
-    return Counts(1, 0, 0)
+    return Counts(1, 0, 0, 0, 0)
 
 
 def refresh_with_default_symbols(herdr: Herdr, work: Work, labels_file: Path | None = None) -> None:

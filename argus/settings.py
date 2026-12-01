@@ -13,6 +13,8 @@ CONFIG_FILE_NAME = "config.toml"
 @dataclass(frozen=True)
 class Symbols:
     dirty: str = "*"
+    added: str = "+"
+    removed: str = "-"
     untracked: str = "?"
     unpushed: str = "↑"
     tree_middle: str = "├"

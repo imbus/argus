@@ -20,7 +20,9 @@ class Checkout:
 
 @dataclass(frozen=True)
 class Counts:
-    uncommitted: int  # changes to tracked files: modified, added, removed, missing
+    modified: int
+    added: int
+    removed: int  # including missing: deleted without `hg remove`
     untracked: int
     unpushed: int
 
@@ -40,8 +42,8 @@ def read_counts(root: Path) -> Counts | None:
     if status is None or unpushed is None:
         return None
     statuses = [line[:1] for line in status.splitlines() if line]
-    untracked = statuses.count("?")
-    return Counts(len(statuses) - untracked, untracked, len(unpushed))
+    return Counts(statuses.count("M"), statuses.count("A"),
+                  statuses.count("R") + statuses.count("!"), statuses.count("?"), len(unpushed))
 
 
 def find_root(directory: Path) -> Path | None:

@@ -4,7 +4,8 @@ from __future__ import annotations
 from argus.hg import Checkout, Counts
 from argus.settings import Symbols
 
-TOKEN_NAMES = ("hg_dirty", "hg_untracked", "hg_unpushed", "hg_branch", "hg_bookmark", "hg_source")
+TOKEN_NAMES = ("hg_dirty", "hg_added", "hg_removed", "hg_untracked", "hg_unpushed", "hg_branch",
+               "hg_bookmark", "hg_source")
 
 
 def tokens_for(checkout: Checkout | None, counts: Counts | None,
@@ -14,7 +15,9 @@ def tokens_for(checkout: Checkout | None, counts: Counts | None,
     if counts is None:  # hg failed: keep what the sidebar shows rather than blanking it
         return None
     return {
-        "hg_dirty": count_or_none(symbols.dirty, counts.uncommitted),
+        "hg_dirty": count_or_none(symbols.dirty, counts.modified),
+        "hg_added": count_or_none(symbols.added, counts.added),
+        "hg_removed": count_or_none(symbols.removed, counts.removed),
         "hg_untracked": count_or_none(symbols.untracked, counts.untracked),
         "hg_unpushed": count_or_none(symbols.unpushed, counts.unpushed),
         "hg_branch": checkout.branch,

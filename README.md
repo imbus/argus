@@ -11,13 +11,15 @@ keeps workspaces opened in `hg share`s directly below the workspace of the repos
 
 ```
 ● myrepo          *2
-● ├ myrepo-feature *12 ?1
-● ├ myrepo-fix     ↑2
+● ├ myrepo-feature *10 +2 ?1
+● ├ myrepo-fix     -1 ↑2
 ● └ myrepo-spike   *1 ↑3
 ● notes  main ✓
 ```
 
-- `*N`: N tracked files changed, added, removed or missing (`hg status -mard`).
+- `*N`: N tracked files modified (`hg status -m`).
+- `+N`: N files added (`hg status -a`).
+- `-N`: N files removed or missing (`hg status -rd`).
 - `?N`: N untracked files (`hg status -u`).
 - `↑N`: N commits not pushed yet, i.e. still in the draft phase.
 - `├ name` / `└ name`: a share of the repository above it, named after its folder; `└` marks the
@@ -54,7 +56,8 @@ Then show its values in the sidebar, for example as one row in your herdr `confi
 rows = [[
   "state_icon", { token = "workspace", bold = true },
   { token = "branch", fg = "#89b4fa" }, { token = "git_status" },
-  { token = "$hg_dirty", fg = "#f9e2af" }, { token = "$hg_untracked", dim = true },
+  { token = "$hg_dirty", fg = "#f9e2af" }, { token = "$hg_added", fg = "#a6e3a1" },
+  { token = "$hg_removed", fg = "#f38ba8" }, { token = "$hg_untracked", dim = true },
   { token = "$hg_unpushed", fg = "#fab387" },
 ]]
 ```
@@ -69,7 +72,9 @@ unbroken there as well.
 
 | Token | Value |
 |---|---|
-| `$hg_dirty` | `*N` tracked files with uncommitted changes, empty when there are none |
+| `$hg_dirty` | `*N` modified files, empty when there are none |
+| `$hg_added` | `+N` added files, empty when there are none |
+| `$hg_removed` | `-N` removed or missing files, empty when there are none |
 | `$hg_untracked` | `?N` untracked files, empty when there are none |
 | `$hg_unpushed` | `↑N` draft commits in the working copy's ancestry, empty when there are none |
 | `$hg_branch` | the working copy's branch |
@@ -84,6 +89,8 @@ The symbols are configurable in `config.toml` in the plugin's config folder
 ```toml
 [symbols]
 dirty = "*"
+added = "+"
+removed = "-"
 untracked = "?"
 unpushed = "↑"
 tree_middle = "├"
